@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Green coffee grader</title>
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: Georgia, serif; margin: 0; background: #f4f1ea; color: #1c1915; }
+    main { max-width: 880px; margin: 0 auto; padding: 28px 18px 64px; }
+    h1 { font-weight: 500; font-size: 1.7rem; margin-bottom: 0.2rem; }
+    p.lead { margin-top: 0; color: #4a433a; }
+    form { display: grid; gap: 12px; background: #fff; padding: 16px; border: 1px solid #ddd4c6; }
+    label { display: grid; gap: 4px; font-size: 0.95rem; }
+    button { width: fit-content; background: #2f4a34; color: #fff; border: 0; padding: 8px 14px; font: inherit; cursor: pointer; }
+    img { max-width: 100%; height: auto; border: 1px solid #ddd4c6; }
+    pre { white-space: pre-wrap; background: #fff; padding: 14px; border: 1px solid #ddd4c6; }
+    .warn { font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Offline green coffee screen</h1>
+    <p class="lead">Segments beans in a photo and labels normal, broken, black, and insect-damaged candidates. This is not an official ECX or ECTA grade.</p>
+    <form id="form">
+      <label>Photo <input type="file" name="file" accept="image/*" required /></label>
+      <label>Classifier
+        <select name="classifier">
+          <option value="auto">auto</option>
+          <option value="rules">color and shape rules</option>
+          <option value="classical">logistic baseline</option>
+          <option value="cnn_int8">CNN INT8</option>
+          <option value="cnn_fp32">CNN FP32</option>
+        </select>
+      </label>
+      <label>Process named in the 2010 table
+        <select name="process">
+          <option value="washed">washed</option>
+          <option value="unwashed">unwashed</option>
+        </select>
+      </label>
+      <label><span><input type="checkbox" name="graded_sample" /> Treat this photo as the grading sample (required before any 2010 defect points are looked up)</span></label>
+      <button type="submit">Grade</button>
+    </form>
+    <p id="status" class="warn"></p>
+    <img id="view" alt="" hidden />
+    <pre id="out" hidden></pre>
+  </main>
+  <script>
+    const form = document.getElementById("form");
+    const status = document.getElementById("status");
+    const view = document.getElementById("view");
+    const out = document.getElementById("out");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      status.textContent = "Working…";
+      view.hidden = true;
+      out.hidden = true;
+      const body = new FormData(form);
+      if (!form.graded_sample.checked) body.set("graded_sample", "false");
+      else body.set("graded_sample", "true");
+      const response = await fetch("/api/grade", { method: "POST", body });
+      const payload = await response.json();
+      if (!response.ok) {
+        status.textContent = payload.error || "Request failed.";
+        return;
+      }
+      status.textContent = payload.n_beans + " bean candidates, classifier " + payload.classifier + ".";
+      if (payload.annotated_jpg_base64) {
+        view.src = "data:image/jpeg;base64," + payload.annotated_jpg_base64;
+        view.hidden = false;
+      }
+      const copy = { ...payload };
+      delete copy.annotated_jpg_base64;
+      out.textContent = payload.report + "\n\n" + JSON.stringify(copy, null, 2);
+      out.hidden = false;
+    });
+  </script>
+</body>
+</html>

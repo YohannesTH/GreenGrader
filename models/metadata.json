@@ -1,0 +1,14 @@
+{
+  "trained": true,
+  "dataset": "synthetic",
+  "note": "Weights were fit on painted beans from greengrader.synth. They are not a measurement of the UNICAMP photos or of an Ethiopian lot. Review sheet: synthetic_review_sheet.jpg.",
+  "classes": [
+    "normal",
+    "broken",
+    "black",
+    "insect"
+  ],
+  "cnn_train_device": "mps",
+  "quantization": "dynamic_weight_int8 agreement=0.984; static_qdq_agreement=0.844",
+  "unicamp_image_training": "not_yet_run"
+}

@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Raw and derived images are large and, for UNICAMP, CC BY-NC 4.0.
+data/raw/
+data/processed/
+data/synthetic/
+
+# Local model weights. Small ONNX/joblib files may be recreated by the pipeline.
+models/*.pt
+models/*.gguf
+models/*.bin
+models/*.safetensors
+
+results/
+checkpoints/
+*.zip
+.DS_Store

@@ -1,0 +1,12 @@
+.venv
+.git
+data/raw
+data/processed
+data/synthetic
+results
+checkpoints
+models/*.pt
+models/*.gguf
+**/__pycache__
+**/.pytest_cache
+*.zip
