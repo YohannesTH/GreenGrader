@@ -69,8 +69,18 @@ def test_washed_and_unwashed_points():
     assert unwashed["partial_defect_points"]["primary_defect_points"] == 12
 
 
-def test_group_split_keeps_faces_together():
-    rows = load_metadata(repo_root() / "data/raw/unicamp/grains_metadata.tab")
+def test_group_split_keeps_faces_together(tmp_path):
+    # Build a tiny metadata table so this test does not depend on the optional
+    # gitignored UNICAMP download. Two rows per group represent two bean faces.
+    metadata = tmp_path / "grains_metadata.tab"
+    lines = ["seq\timage\tid\tgroup\tlabel\n"]
+    for label in (1, 2, 3, 8, 9):
+        for group in range(label * 100, label * 100 + 20):
+            for face in (1, 2):
+                image = f"grain-label={label}-sample={group}-face={face}-overflow=no.jpg"
+                lines.append(f"{len(lines)}\t{image}\t{len(lines)}\t{group}\t{label}\n")
+    metadata.write_text("".join(lines))
+    rows = load_metadata(metadata)
     split_of = assign_splits(rows)
     groups = {}
     for row in rows:

@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 
 from greengrader.infer import available_classifiers, grade_image
 
-app = FastAPI(title="Green grader", version="0.1.0")
+app = FastAPI(title="GreenGrader", version="0.1.0")
 _PAGE = Path(__file__).resolve().parent / "static" / "index.html"
 
 

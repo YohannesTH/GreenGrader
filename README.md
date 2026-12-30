@@ -1,4 +1,4 @@
-# Green grader
+# GreenGrader
 
 Offline screen for a photo of green coffee. It finds bean candidates, labels each one normal, broken, black, or insect-damaged, and reports percentages with the uncertainty spelled out. A short retrieval index can sit in front of a 1.5B instruct model when that file is present. Nothing in the request path calls the network.
 

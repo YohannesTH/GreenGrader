@@ -13,6 +13,8 @@ data/processed/
 data/synthetic/
 
 # Local model weights. Small ONNX/joblib files may be recreated by the pipeline.
+# Keep UNICAMP-derived artifacts local because of the dataset license.
+models/unicamp/
 models/*.pt
 models/*.gguf
 models/*.bin
